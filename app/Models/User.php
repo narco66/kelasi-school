@@ -4,7 +4,9 @@ namespace App\Models;
 
 use App\Domains\Academic\Models\AffectationEnseignant;
 use App\Domains\Core\Models\Etablissement;
+use App\Domains\People\Models\Eleve;
 use App\Domains\People\Models\Enseignant;
+use App\Domains\People\Models\ParentEleve;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -49,6 +51,16 @@ class User extends Authenticatable
     public function enseignant(): HasOne
     {
         return $this->hasOne(Enseignant::class);
+    }
+
+    public function parentEleve(): HasOne
+    {
+        return $this->hasOne(ParentEleve::class);
+    }
+
+    public function eleve(): HasOne
+    {
+        return $this->hasOne(Eleve::class);
     }
 
     public function affectations(): HasMany

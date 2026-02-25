@@ -119,10 +119,71 @@
         <!-- Actions -->
         <div class="flex items-center gap-2">
           <!-- Notifications -->
-          <button class="p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 relative transition-colors">
-            <BellIcon class="w-5 h-5" />
-            <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full"></span>
-          </button>
+          <div class="relative" ref="notifRef">
+            <button
+              @click="showNotifs = !showNotifs"
+              class="p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 relative transition-colors"
+            >
+              <BellIcon class="w-5 h-5" />
+              <span
+                v-if="unreadCount > 0"
+                class="absolute top-1 right-1 min-w-[16px] h-4 px-0.5 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center leading-none"
+              >
+                {{ unreadCount > 9 ? '9+' : unreadCount }}
+              </span>
+            </button>
+
+            <!-- Notifications dropdown -->
+            <Transition name="fade">
+              <div
+                v-if="showNotifs"
+                class="absolute right-0 top-12 w-80 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xl z-50 overflow-hidden"
+              >
+                <div class="px-4 py-3 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
+                  <p class="text-sm font-semibold text-gray-900 dark:text-white">Notifications</p>
+                  <button
+                    v-if="unreadCount > 0"
+                    @click="markAllRead"
+                    class="text-xs text-primary-600 dark:text-primary-400 hover:underline"
+                  >
+                    Tout marquer lu
+                  </button>
+                </div>
+
+                <div v-if="recentNotifs.length === 0" class="px-4 py-6 text-center text-sm text-gray-400">
+                  Aucune notification
+                </div>
+
+                <ul v-else class="divide-y divide-gray-100 dark:divide-gray-800 max-h-72 overflow-y-auto">
+                  <li
+                    v-for="n in recentNotifs"
+                    :key="n.id"
+                    @click="handleNotifClick(n)"
+                    class="flex items-start gap-3 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors"
+                  >
+                    <span
+                      class="mt-1.5 w-2 h-2 rounded-full shrink-0"
+                      :class="isUnread(n) ? 'bg-primary-500' : 'bg-transparent'"
+                    />
+                    <div class="min-w-0 flex-1">
+                      <p class="text-sm font-medium text-gray-900 dark:text-white truncate">{{ n.titre }}</p>
+                      <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 line-clamp-2">{{ n.message }}</p>
+                      <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">{{ timeAgo(n.created_at) }}</p>
+                    </div>
+                  </li>
+                </ul>
+
+                <div class="px-4 py-2.5 border-t border-gray-100 dark:border-gray-800 text-center">
+                  <button
+                    @click="goToNotifications"
+                    class="text-xs text-primary-600 dark:text-primary-400 hover:underline"
+                  >
+                    Voir toutes les notifications
+                  </button>
+                </div>
+              </div>
+            </Transition>
+          </div>
 
           <!-- Dark mode -->
           <button
@@ -161,6 +222,7 @@ import {
   HomeIcon, Cog6ToothIcon, AcademicCapIcon, UserGroupIcon,
   ClipboardDocumentListIcon, BanknotesIcon, CalendarDaysIcon,
   ChartBarIcon, BuildingLibraryIcon, UsersIcon, ClockIcon,
+  DocumentTextIcon, InboxIcon,
 } from '@heroicons/vue/24/outline'
 
 const props = defineProps({ title: String })
@@ -171,8 +233,46 @@ const sidebarOpen = ref(true)
 const sidebarCollapsed = ref(localStorage.getItem('kelasi-sidebar') === 'collapsed')
 const commandPaletteOpen = ref(false)
 const isMobile = ref(window.innerWidth < 768)
+const showNotifs = ref(false)
+const notifRef = ref(null)
 
 const pageTitle = computed(() => props.title || 'Tableau de bord')
+const userPermissions = computed(() => new Set(
+  page.props.auth?.user?.permissions
+  ?? page.props.auth?.permissions
+  ?? []
+))
+
+const unreadCount = computed(() => page.props.notifications?.unread_count ?? 0)
+const recentNotifs = computed(() => page.props.notifications?.recent ?? [])
+
+const isUnread = (n) => n.statut === 'queued' || n.statut === 'sent'
+
+const timeAgo = (dateStr) => {
+  if (!dateStr) return ''
+  const diff = Date.now() - new Date(dateStr).getTime()
+  const mins = Math.floor(diff / 60000)
+  if (mins < 1) return "À l'instant"
+  if (mins < 60) return `il y a ${mins} min`
+  const hrs = Math.floor(mins / 60)
+  if (hrs < 24) return `il y a ${hrs}h`
+  return `il y a ${Math.floor(hrs / 24)}j`
+}
+
+const handleNotifClick = (n) => {
+  showNotifs.value = false
+  router.post(route('notifications.read', n.id))
+}
+
+const markAllRead = () => {
+  showNotifs.value = false
+  router.post(route('notifications.read-all'))
+}
+
+const goToNotifications = () => {
+  showNotifs.value = false
+  router.visit(route('notifications.index'))
+}
 
 const userInitials = computed(() => {
   const u = page.props.auth?.user
@@ -196,59 +296,107 @@ const primaryRole = computed(() => {
   return roleLabels[roles[0]] || roles[0]
 })
 
-const navGroups = [
+const isParent = computed(() => page.props.auth?.user?.roles?.includes('parent'))
+const isEleve  = computed(() => page.props.auth?.user?.roles?.includes('eleve'))
+const isEnseignantOnly = computed(() => {
+  const roles = page.props.auth?.user?.roles ?? []
+  return roles.includes('enseignant') && !roles.some(r => ['direction', 'super_admin', 'secretariat'].includes(r))
+})
+
+const staticNavGroups = [
   {
     label: 'Principal',
     items: [
       { label: 'Tableau de bord', route: 'dashboard', icon: HomeIcon },
+      { label: 'Notifications',   route: 'notifications.index', icon: InboxIcon },
     ],
   },
   {
     label: 'Académique',
     items: [
-      { label: 'Élèves', route: 'eleves.index', icon: AcademicCapIcon },
-      { label: 'Parents & Tuteurs', route: 'parents.index', icon: UsersIcon },
-      { label: 'Enseignants', route: 'enseignants.index', icon: UsersIcon },
-      { label: 'Absences', route: 'absences.index', icon: ClockIcon },
-      { label: 'Évaluations', route: 'evaluations.index', icon: ClipboardDocumentListIcon },
-      { label: 'Bulletins', route: 'bulletins.index', icon: ClipboardDocumentListIcon },
+      { label: 'Élèves',          route: 'eleves.index',       icon: AcademicCapIcon },
+      { label: 'Parents & Tuteurs', route: 'parents.index',    icon: UsersIcon },
+      { label: 'Enseignants',     route: 'enseignants.index',  icon: UserGroupIcon },
+      { label: 'Absences',        route: 'absences.index',     icon: ClockIcon },
+      { label: 'Évaluations',     route: 'evaluations.index',  icon: ClipboardDocumentListIcon },
+      { label: 'Bulletins',       route: 'bulletins.index',    icon: DocumentTextIcon },
     ],
   },
   {
     label: 'Organisation',
     items: [
-      { label: 'Emplois du temps', route: 'edt.index', icon: CalendarDaysIcon, comingSoon: true },
+      { label: 'Emplois du temps', route: 'edt.index', icon: CalendarDaysIcon },
     ],
   },
   {
     label: 'Finance',
     items: [
       { label: 'Facturation', route: 'factures.index', icon: BanknotesIcon },
-      { label: 'Caisse', route: 'caisse.index', icon: BanknotesIcon, comingSoon: true },
+      { label: 'Caisse',      route: 'caisse.index',   icon: BanknotesIcon },
     ],
   },
   {
     label: 'Reporting',
     items: [
-      { label: 'Rapports', route: 'rapports.index', icon: ChartBarIcon, comingSoon: true },
+      { label: 'Rapports', route: 'rapports.index', icon: ChartBarIcon },
     ],
   },
   {
     label: 'Paramétrage',
     items: [
-      { label: 'Établissement', route: 'parametrage.etablissement.edit', icon: BuildingLibraryIcon },
-      { label: 'Années scolaires', route: 'parametrage.annees-scolaires.index', icon: CalendarDaysIcon },
-      { label: 'Cycles & Niveaux', route: 'parametrage.cycles.index', icon: AcademicCapIcon },
-      { label: 'Classes', route: 'parametrage.classes.index', icon: UserGroupIcon },
-      { label: 'Salles', route: 'parametrage.salles.index', icon: BuildingLibraryIcon },
-      { label: 'Matières', route: 'parametrage.matieres.index', icon: AcademicCapIcon },
-      { label: 'Périodes', route: 'parametrage.periodes.index', icon: CalendarDaysIcon },
-      { label: 'Types d\'éval.', route: 'parametrage.types-evaluation.index', icon: ClipboardDocumentListIcon },
-      { label: 'Frais scolaires', route: 'parametrage.frais.index', icon: BanknotesIcon },
-      { label: 'Paramètres', route: 'parametrage.settings', icon: Cog6ToothIcon, comingSoon: true },
+      { label: 'Établissement',   route: 'parametrage.etablissement.edit',       icon: BuildingLibraryIcon, permission: 'etablissement.edit' },
+      { label: 'Années scolaires', route: 'parametrage.annees-scolaires.index',  icon: CalendarDaysIcon, permission: 'annees.view' },
+      { label: 'Cycles',          route: 'parametrage.cycles.index',             icon: AcademicCapIcon, permission: 'cycles.view' },
+      { label: 'Niveaux',         route: 'parametrage.niveaux.index',            icon: AcademicCapIcon, permission: 'niveaux.view' },
+      { label: 'Classes',         route: 'parametrage.classes.index',            icon: UserGroupIcon, permission: 'classes.view' },
+      { label: 'Salles',          route: 'parametrage.salles.index',             icon: BuildingLibraryIcon, permission: 'salles.view' },
+      { label: 'Matières',        route: 'parametrage.matieres.index',           icon: AcademicCapIcon, permission: 'matieres.view' },
+      { label: 'Périodes',        route: 'parametrage.periodes.index',           icon: CalendarDaysIcon, permission: 'periodes.view' },
+      { label: 'Types d\'éval.',  route: 'parametrage.types-evaluation.index',   icon: ClipboardDocumentListIcon, permission: 'type_evaluations.view' },
+      { label: 'Frais scolaires', route: 'parametrage.frais.index',              icon: BanknotesIcon, permission: 'frais.view' },
+      { label: 'Tarifications',   route: 'parametrage.tarifications.index',      icon: BanknotesIcon, permission: 'frais.view' },
+      { label: 'Créneaux EDT',    route: 'parametrage.creneaux.index',           icon: CalendarDaysIcon, permission: 'edt.view' },
+      { label: 'Paramètres',      route: 'parametrage.settings',                 icon: Cog6ToothIcon, permission: 'etablissement.edit' },
     ],
   },
 ]
+
+const filterNavItems = (items) =>
+  items.filter((item) => !item.permission || userPermissions.value.has(item.permission))
+
+const visibleStaticNavGroups = computed(() =>
+  staticNavGroups
+    .map((group) => ({ ...group, items: filterNavItems(group.items) }))
+    .filter((group) => group.items.length > 0)
+)
+
+const navGroups = computed(() => {
+  if (isParent.value) {
+    return [{ label: 'Mon espace', items: [
+      { label: 'Mon portail', route: 'portail.parent', icon: HomeIcon },
+      { label: 'Notifications', route: 'notifications.index', icon: BellIcon },
+    ]}]
+  }
+  if (isEleve.value) {
+    return [{ label: 'Mon espace', items: [
+      { label: 'Mon portail', route: 'portail.eleve', icon: HomeIcon },
+      { label: 'Notifications', route: 'notifications.index', icon: BellIcon },
+    ]}]
+  }
+  if (isEnseignantOnly.value) {
+    return [
+      { label: 'Mon espace', items: [
+        { label: 'Mon portail', route: 'portail.enseignant', icon: HomeIcon },
+        { label: 'Évaluations', route: 'evaluations.index', icon: ClipboardDocumentListIcon },
+        { label: 'Absences', route: 'absences.index', icon: ClockIcon },
+        { label: 'Emplois du temps', route: 'edt.index', icon: CalendarDaysIcon },
+        { label: 'Bulletins', route: 'bulletins.index', icon: ClipboardDocumentListIcon },
+        { label: 'Notifications', route: 'notifications.index', icon: BellIcon },
+      ]},
+    ]
+  }
+  return visibleStaticNavGroups.value
+})
 
 const toggleDark = () => {
   isDark.value = !isDark.value
@@ -280,17 +428,26 @@ const handleKeydown = (e) => {
   }
   if (e.key === 'Escape') {
     commandPaletteOpen.value = false
+    showNotifs.value = false
+  }
+}
+
+const handleClickOutside = (e) => {
+  if (notifRef.value && !notifRef.value.contains(e.target)) {
+    showNotifs.value = false
   }
 }
 
 onMounted(() => {
   window.addEventListener('resize', handleResize)
   window.addEventListener('keydown', handleKeydown)
+  document.addEventListener('click', handleClickOutside)
   if (isMobile.value) sidebarOpen.value = false
 })
 
 onUnmounted(() => {
   window.removeEventListener('resize', handleResize)
   window.removeEventListener('keydown', handleKeydown)
+  document.removeEventListener('click', handleClickOutside)
 })
 </script>

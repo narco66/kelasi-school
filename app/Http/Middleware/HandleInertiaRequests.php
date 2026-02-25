@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Domains\Comms\Models\Notification;
 use App\Domains\Core\Models\AnneeScolaire;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -46,6 +47,17 @@ class HandleInertiaRequests extends Middleware
                 'warning' => fn () => $request->session()->get('warning'),
                 'info'    => fn () => $request->session()->get('info'),
             ],
+            'notifications' => fn () => $user ? [
+                'unread_count' => Notification::where('user_dest_id', $user->id)
+                    ->where('canal', 'inapp')
+                    ->whereIn('statut', ['queued', 'sent'])
+                    ->count(),
+                'recent' => Notification::where('user_dest_id', $user->id)
+                    ->where('canal', 'inapp')
+                    ->orderByDesc('created_at')
+                    ->limit(5)
+                    ->get(['id', 'titre', 'message', 'statut', 'created_at', 'objet_type', 'objet_id']),
+            ] : ['unread_count' => 0, 'recent' => []],
         ];
     }
 }

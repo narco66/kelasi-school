@@ -35,13 +35,13 @@ const props = defineProps({
   trend: Number,
   loading: Boolean,
   format: { type: String, default: 'number' },
-  currency: { type: String, default: 'CDF' },
+  currency: { type: String, default: 'XAF' },
 })
 
 const formattedValue = computed(() => {
   if (props.value === null || props.value === undefined) return '—'
   if (props.format === 'currency') {
-    return new Intl.NumberFormat('fr-CD', { style: 'currency', currency: props.currency, maximumFractionDigits: 0 }).format(props.value)
+    return new Intl.NumberFormat('fr-CM', { style: 'currency', currency: props.currency, maximumFractionDigits: 0 }).format(props.value)
   }
   if (props.format === 'percent') return `${props.value}%`
   return new Intl.NumberFormat('fr-FR').format(props.value)

@@ -229,6 +229,42 @@
         </div>
       </div>
 
+      <!-- ─── Tab: Compte d'accès ──────────────────────────────────────── -->
+      <div v-if="activeTab === 'compte'">
+        <div class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 space-y-4">
+          <h2 class="text-sm font-semibold text-gray-900 dark:text-white">Compte utilisateur</h2>
+
+          <!-- Already has account -->
+          <div v-if="eleve.user_id" class="flex items-center gap-3 p-4 bg-green-50 dark:bg-green-900/20 rounded-xl border border-green-200 dark:border-green-800">
+            <CheckCircleIcon class="w-5 h-5 text-green-500 shrink-0" />
+            <div>
+              <p class="text-sm font-medium text-green-800 dark:text-green-300">Compte actif</p>
+              <p class="text-xs text-green-600 dark:text-green-400 mt-0.5">Cet élève dispose d'un accès au portail élève.</p>
+            </div>
+          </div>
+
+          <!-- No account yet -->
+          <template v-else>
+            <p class="text-sm text-gray-500 dark:text-gray-400">
+              Cet élève n'a pas encore de compte. Saisissez son email pour créer un accès au portail.
+            </p>
+            <form @submit.prevent="createEleveAccount" class="space-y-3">
+              <Input v-model="accountForm.email" type="email" label="Email" required
+                placeholder="email@exemple.com"
+                :error="accountForm.errors.email"
+              />
+              <div class="flex justify-end">
+                <Button type="submit" :loading="accountForm.processing">
+                  <UserPlusIcon class="w-4 h-4" />
+                  Créer le compte
+                </Button>
+              </div>
+            </form>
+            <p class="text-xs text-gray-400">Le mot de passe provisoire sera : <span class="font-mono font-medium">Kelasi2025!</span></p>
+          </template>
+        </div>
+      </div>
+
       <!-- ─── Tab: Scolarité / Inscriptions ─────────────────────────────── -->
       <div v-if="activeTab === 'scolarite'" class="space-y-4">
         <!-- Add inscription -->
@@ -321,7 +357,7 @@ import Select from '@/Components/UI/Select.vue'
 import { Head, useForm, router, Link } from '@inertiajs/vue3'
 import {
   CameraIcon, CheckIcon, UserIcon, UsersIcon, XMarkIcon,
-  AcademicCapIcon, LinkIcon, PlusIcon,
+  AcademicCapIcon, LinkIcon, PlusIcon, CheckCircleIcon, UserPlusIcon,
 } from '@heroicons/vue/24/outline'
 
 const props = defineProps({
@@ -338,6 +374,7 @@ const tabs = [
   { id: 'infos',     label: 'Informations' },
   { id: 'parents',   label: 'Parents / Tuteurs' },
   { id: 'scolarite', label: 'Scolarité' },
+  { id: 'compte',    label: 'Compte d\'accès' },
 ]
 
 // Computed
@@ -385,6 +422,8 @@ const inscForm = useForm({
 
 const photoForm = useForm({ photo: null })
 
+const accountForm = useForm({ email: '' })
+
 // ─── Actions ──────────────────────────────────────────────────────────────────
 
 const saveInfos = () => {
@@ -419,6 +458,12 @@ const addInscription = () => {
 const cancelInscription = (insc) => {
   if (!confirm('Annuler cette inscription ?')) return
   router.post(route('eleves.inscriptions.cancel', { eleve: props.eleve.id, inscription: insc.id }))
+}
+
+const createEleveAccount = () => {
+  accountForm.post(route('eleves.creer-compte', props.eleve.id), {
+    onSuccess: () => accountForm.reset(),
+  })
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────

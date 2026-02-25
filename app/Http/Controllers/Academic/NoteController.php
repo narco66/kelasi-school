@@ -13,10 +13,9 @@ class NoteController extends Controller
 {
     public function bulkSave(Request $request, Evaluation $evaluation): RedirectResponse
     {
-        $this->authorize('notes.saisir');
+        $this->authorize('enterNotes', $evaluation);
 
         $evaluation->loadMissing('classe');
-        abort_if($evaluation->classe->etablissement_id !== auth()->user()->etablissement_id, 403);
 
         // Only brouillon allows note entry — soumis/valide/verrouille are all read-only
         abort_if(
@@ -61,6 +60,14 @@ class NoteController extends Controller
                     'appreciation'   => $row['appreciation'] ?? null,
                     'est_rattrapage' => $estRattrapage,
                 ]
+            );
+
+            $this->auditAction(
+                $existing ? 'academic.note.update' : 'academic.note.create',
+                $note,
+                $existing ? $existing->toArray() : null,
+                $note->fresh()->toArray(),
+                $existing ? 'Saisie groupée notes' : null
             );
 
             // Write audit trail for modifications (not first-time entries)

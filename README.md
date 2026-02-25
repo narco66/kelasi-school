@@ -57,3 +57,18 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Sprint 10 (Qualite / Securite / Conformite)
+
+Artifacts added in `docs/sprint-10/`:
+
+- `audit-exhaustif.md`
+- `documentation-technique.md`
+- `guide-utilisateur.md`
+
+Useful commands:
+
+```bash
+php artisan db:seed --class=Database\\Seeders\\DemoDataSeeder
+php artisan db:seed --class=Database\\Seeders\\QaFixturesSeeder
+php artisan test
+```

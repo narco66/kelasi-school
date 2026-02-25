@@ -49,7 +49,14 @@ class Facture extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** Tous les paiements (valides ET annulés) — pour l'affichage */
     public function paiements(): HasMany
+    {
+        return $this->hasMany(Paiement::class);
+    }
+
+    /** Uniquement les paiements valides — pour les calculs */
+    public function paiementsValides(): HasMany
     {
         return $this->hasMany(Paiement::class)->where('statut', 'valide');
     }

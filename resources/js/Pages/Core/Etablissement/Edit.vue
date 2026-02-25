@@ -41,7 +41,7 @@
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Input v-model="form.telephone" label="Téléphone" placeholder="+243 81 000 0000" :error="form.errors.telephone" />
             <Input v-model="form.email" type="email" label="Email" :error="form.errors.email" />
-            <Input v-model="form.devise" label="Devise" placeholder="CDF" :error="form.errors.devise" />
+            <Input v-model="form.devise" label="Devise" placeholder="XAF" :error="form.errors.devise" />
           </div>
         </div>
 
@@ -115,7 +115,7 @@ const form = useForm({
   pays:                 props.etablissement?.pays || 'RDC',
   telephone:            props.etablissement?.telephone || '',
   email:                props.etablissement?.email || '',
-  devise:               props.etablissement?.devise || 'CDF',
+  devise:               props.etablissement?.devise || 'XAF',
   signataire_direction: props.etablissement?.signataire_direction || '',
   signataire_titre:     props.etablissement?.signataire_titre || '',
   logo:                 null,

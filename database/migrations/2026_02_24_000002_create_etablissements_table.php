@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('pays', 100)->default('RDC');
             $table->string('telephone', 30)->nullable();
             $table->string('email')->nullable();
-            $table->string('devise', 10)->default('CDF');
+            $table->string('devise', 10)->default('XAF');
             $table->string('langue', 10)->default('fr');
             $table->text('signataire_direction')->nullable();
             $table->string('signataire_titre')->nullable();

@@ -28,7 +28,7 @@ class EtablissementSeeder extends Seeder
             'pays'                => 'RDC',
             'telephone'           => '+243 81 000 0000',
             'email'               => 'info@kelasi.school',
-            'devise'              => 'CDF',
+            'devise'              => 'XAF',
             'langue'              => 'fr',
             'signataire_direction' => 'M. Jean-Pierre Mukeba',
             'signataire_titre'    => 'Directeur Général',

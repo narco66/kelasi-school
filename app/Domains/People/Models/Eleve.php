@@ -3,6 +3,7 @@
 namespace App\Domains\People\Models;
 
 use App\Domains\Core\Models\Etablissement;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,7 +19,7 @@ class Eleve extends Model
     protected $table = 'eleves';
 
     protected $fillable = [
-        'etablissement_id', 'matricule', 'nom', 'prenom', 'sexe',
+        'etablissement_id', 'user_id', 'matricule', 'nom', 'prenom', 'sexe',
         'date_naissance', 'lieu_naissance', 'nationalite',
         'adresse', 'geolocalisation', 'photo_path', 'statut',
         'groupe_sanguin', 'allergies', 'handicap', 'notes_medicales',
@@ -31,6 +32,11 @@ class Eleve extends Model
     public function etablissement(): BelongsTo
     {
         return $this->belongsTo(Etablissement::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
     public function inscriptions(): HasMany

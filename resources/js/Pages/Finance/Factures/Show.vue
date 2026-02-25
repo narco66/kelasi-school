@@ -36,10 +36,20 @@
             </div>
 
             <!-- Workflow actions -->
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+              <!-- PDF Facture -->
+              <a
+                :href="route('factures.pdf', facture.id)"
+                target="_blank"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-100 border border-gray-200 dark:border-gray-700 transition-colors"
+                title="Télécharger PDF"
+              >
+                <ArrowDownTrayIcon class="w-4 h-4" />
+                PDF
+              </a>
               <button
                 v-if="facture.statut === 'brouillon'"
-                @click="emit('emettre')"
+                @click="emitFacture"
                 class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 hover:bg-blue-100 border border-blue-200 dark:border-blue-800 transition-colors"
               >
                 <PaperAirplaneIcon class="w-4 h-4" />
@@ -137,7 +147,7 @@
           <h2 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center justify-between">
             <span>Paiements</span>
             <span class="text-xs font-normal text-gray-400">
-              {{ facture.paiements?.length ?? 0 }} paiement(s) · {{ formatMoney(facture.montant_paye) }} encaissé(s)
+              {{ paiementsValides.length }} valide(s) · {{ formatMoney(facture.montant_paye) }} encaissé(s)
             </span>
           </h2>
 
@@ -148,23 +158,60 @@
             <div
               v-for="p in facture.paiements"
               :key="p.id"
-              class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800/30 rounded-xl"
+              class="flex items-center justify-between p-3 rounded-xl transition-colors"
+              :class="p.statut === 'annule'
+                ? 'bg-red-50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/30 opacity-70'
+                : 'bg-gray-50 dark:bg-gray-800/30'"
             >
               <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                  <BanknotesIcon class="w-4 h-4 text-green-600 dark:text-green-400" />
+                <div class="w-8 h-8 rounded-full flex items-center justify-center"
+                  :class="p.statut === 'annule'
+                    ? 'bg-red-100 dark:bg-red-900/30'
+                    : 'bg-green-100 dark:bg-green-900/30'">
+                  <BanknotesIcon class="w-4 h-4"
+                    :class="p.statut === 'annule' ? 'text-red-500' : 'text-green-600 dark:text-green-400'" />
                 </div>
                 <div>
-                  <p class="text-sm font-medium text-gray-900 dark:text-white">{{ formatMoney(p.montant) }}</p>
+                  <div class="flex items-center gap-2">
+                    <p class="text-sm font-medium text-gray-900 dark:text-white"
+                      :class="p.statut === 'annule' ? 'line-through text-gray-400' : ''">
+                      {{ formatMoney(p.montant) }}
+                    </p>
+                    <span v-if="p.statut === 'annule'"
+                      class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-400">
+                      Annulé
+                    </span>
+                  </div>
                   <p class="text-xs text-gray-400">
                     {{ formatDate(p.date_paiement) }} · {{ modePaiementLabel(p.mode) }}
                     <span v-if="p.reference_externe"> · Réf. {{ p.reference_externe }}</span>
                   </p>
                 </div>
               </div>
-              <div class="text-right">
-                <p class="text-xs font-mono text-gray-500 dark:text-gray-400">{{ p.numero_recu }}</p>
-                <p v-if="p.encaisseur" class="text-xs text-gray-400">{{ p.encaisseur?.prenom }} {{ p.encaisseur?.nom }}</p>
+              <div class="flex items-center gap-2">
+                <div class="text-right mr-1">
+                  <p class="text-xs font-mono text-gray-500 dark:text-gray-400">{{ p.numero_recu }}</p>
+                  <p v-if="p.encaisseur" class="text-xs text-gray-400">{{ p.encaisseur?.prenom }} {{ p.encaisseur?.nom }}</p>
+                </div>
+                <!-- Reçu PDF (valide only) -->
+                <a
+                  v-if="p.statut !== 'annule'"
+                  :href="route('paiements.recu', p.id)"
+                  target="_blank"
+                  class="p-1.5 rounded-lg text-gray-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 transition-colors"
+                  title="Télécharger le reçu PDF"
+                >
+                  <DocumentArrowDownIcon class="w-4 h-4" />
+                </a>
+                <!-- Annuler paiement -->
+                <button
+                  v-if="p.statut !== 'annule' && canCancelPaiement"
+                  @click="cancelPaiement(p)"
+                  class="p-1.5 rounded-lg text-gray-400 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600 transition-colors"
+                  title="Annuler ce paiement"
+                >
+                  <XMarkIcon class="w-4 h-4" />
+                </button>
               </div>
             </div>
           </div>
@@ -233,26 +280,35 @@ import Badge from '@/Components/UI/Badge.vue'
 import Select from '@/Components/UI/Select.vue'
 import Modal from '@/Components/UI/Modal.vue'
 import { Head, useForm, router, Link } from '@inertiajs/vue3'
-import { PaperAirplaneIcon, BanknotesIcon, XCircleIcon } from '@heroicons/vue/24/outline'
+import {
+  PaperAirplaneIcon, BanknotesIcon, XCircleIcon,
+  ArrowDownTrayIcon, DocumentArrowDownIcon, XMarkIcon,
+} from '@heroicons/vue/24/outline'
 
 const props = defineProps({
-  facture:        Object,
-  tarifications:  Array,
+  facture:           Object,
+  tarifications:     Array,
+  canCancelPaiement: { type: Boolean, default: false },
 })
 
 const solde = computed(() => Math.max(0, (props.facture.montant_du ?? 0) - (props.facture.montant_paye ?? 0)))
+const paiementsValides = computed(() => (props.facture.paiements ?? []).filter(p => p.statut !== 'annule'))
 
 // ─── Workflow: Émettre ────────────────────────────────────────────────────────
-const emit = (action) => {
-  if (action === 'emettre') {
-    router.post(route('factures.emit', props.facture.id))
-  }
+const emitFacture = () => {
+  router.post(route('factures.emit', props.facture.id))
 }
 
-// ─── Workflow: Annuler ────────────────────────────────────────────────────────
+// ─── Workflow: Annuler facture ────────────────────────────────────────────────
 const cancelFacture = () => {
   if (!confirm('Annuler cette facture ? Cette action est irréversible.')) return
   router.post(route('factures.cancel', props.facture.id))
+}
+
+// ─── Annuler paiement ─────────────────────────────────────────────────────────
+const cancelPaiement = (p) => {
+  if (!confirm(`Annuler le paiement de ${formatMoney(p.montant)} ? Cette action est irréversible.`)) return
+  router.post(route('factures.paiements.annuler', [props.facture.id, p.id]))
 }
 
 // ─── Paiement ─────────────────────────────────────────────────────────────────
@@ -283,7 +339,7 @@ const formatDate = (d) => {
 
 const formatMoney = (v) => {
   if (v === null || v === undefined) return '—'
-  return new Intl.NumberFormat('fr-CD', { style: 'currency', currency: 'CDF', maximumFractionDigits: 0 }).format(v)
+  return new Intl.NumberFormat('fr-CM', { style: 'currency', currency: 'XAF', maximumFractionDigits: 0 }).format(v)
 }
 
 const modePaiementLabel = (m) => ({

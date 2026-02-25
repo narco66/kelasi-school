@@ -12,10 +12,16 @@
             · {{ factures.total }} facture(s)
           </p>
         </div>
-        <Button @click="openCreate">
-          <PlusIcon class="w-4 h-4" />
-          Nouvelle facture
-        </Button>
+        <div class="flex items-center gap-2">
+          <Button variant="secondary" @click="openBulk" v-if="classes.length">
+            <BoltIcon class="w-4 h-4" />
+            Générer en lot
+          </Button>
+          <Button @click="openCreate">
+            <PlusIcon class="w-4 h-4" />
+            Nouvelle facture
+          </Button>
+        </div>
       </div>
 
       <!-- Stats -->
@@ -122,6 +128,14 @@
                   >
                     <EyeIcon class="w-4 h-4" />
                   </Link>
+                  <a
+                    :href="route('factures.pdf', f.id)"
+                    target="_blank"
+                    class="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-600 transition-colors"
+                    title="PDF"
+                  >
+                    <ArrowDownTrayIcon class="w-4 h-4" />
+                  </a>
                 </div>
               </td>
             </tr>
@@ -185,6 +199,53 @@
         <Button @click="submitCreate" :loading="form.processing">Créer la facture</Button>
       </template>
     </Modal>
+
+    <!-- Modal: Générer en lot -->
+    <Modal :show="showBulk" title="Générer des factures en lot" max-width="md" @close="closeBulk">
+      <form @submit.prevent="submitBulk" class="space-y-4">
+        <p class="text-sm text-gray-500 dark:text-gray-400">
+          Génère une facture pour chaque élève inscrit dans la classe sélectionnée.
+          Les élèves ayant déjà une facture non annulée pour cette année seront ignorés.
+        </p>
+
+        <Select v-model="bulkForm.classe_id" label="Classe" required :error="bulkForm.errors.classe_id" placeholder="Choisir une classe">
+          <option v-for="c in classes" :key="c.id" :value="c.id">
+            {{ c.libelle }}
+          </option>
+        </Select>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Date d'émission <span class="text-red-500">*</span></label>
+            <input v-model="bulkForm.date_emission" type="date" required
+              class="w-full text-sm bg-white dark:bg-gray-900 border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500"
+              :class="bulkForm.errors.date_emission ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'" />
+            <p v-if="bulkForm.errors.date_emission" class="mt-1 text-xs text-red-500">{{ bulkForm.errors.date_emission }}</p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Date d'échéance</label>
+            <input v-model="bulkForm.date_echeance" type="date"
+              class="w-full text-sm bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Remise globale (XAF)</label>
+          <input v-model="bulkForm.montant_remise" type="number" min="0" step="0.01" placeholder="0"
+            class="w-full text-sm bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500" />
+          <p class="mt-1 text-xs text-gray-400">Appliquée à chaque facture générée</p>
+        </div>
+
+        <!-- Result message -->
+        <div v-if="bulkResult" class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-3 text-sm text-green-700 dark:text-green-400">
+          {{ bulkResult }}
+        </div>
+      </form>
+      <template #footer>
+        <Button variant="secondary" @click="closeBulk">Fermer</Button>
+        <Button @click="submitBulk" :loading="bulkForm.processing">Générer</Button>
+      </template>
+    </Modal>
   </AppLayout>
 </template>
 
@@ -196,12 +257,13 @@ import Badge from '@/Components/UI/Badge.vue'
 import Select from '@/Components/UI/Select.vue'
 import Modal from '@/Components/UI/Modal.vue'
 import { Head, useForm, router, Link } from '@inertiajs/vue3'
-import { PlusIcon, EyeIcon, MagnifyingGlassIcon, BanknotesIcon } from '@heroicons/vue/24/outline'
+import { PlusIcon, EyeIcon, MagnifyingGlassIcon, BanknotesIcon, BoltIcon, ArrowDownTrayIcon } from '@heroicons/vue/24/outline'
 
 const props = defineProps({
   factures:    Object,
   anneeActive: Object,
   eleves:      Array,
+  classes:     { type: Array, default: () => [] },
   stats:       Object,
   filters:     Object,
 })
@@ -230,6 +292,36 @@ const submitCreate = () => {
   form.post(route('factures.store'), { onSuccess: closeCreate })
 }
 
+// ─── Bulk generate ────────────────────────────────────────────────────────────
+const showBulk  = ref(false)
+const bulkResult = ref(null)
+
+const bulkForm = useForm({
+  classe_id:      '',
+  date_emission:  new Date().toISOString().substring(0, 10),
+  date_echeance:  '',
+  montant_remise: '',
+})
+
+const openBulk = () => {
+  bulkForm.reset()
+  bulkForm.date_emission = new Date().toISOString().substring(0, 10)
+  bulkResult.value = null
+  showBulk.value = true
+}
+const closeBulk = () => { showBulk.value = false; bulkForm.clearErrors(); bulkResult.value = null }
+
+const submitBulk = () => {
+  bulkForm.post(route('factures.generate-bulk'), {
+    onSuccess: (page) => {
+      const flash = page.props?.flash
+      bulkResult.value = flash?.success ?? 'Génération terminée.'
+      bulkForm.reset()
+      bulkForm.date_emission = new Date().toISOString().substring(0, 10)
+    },
+  })
+}
+
 // ─── Filters ─────────────────────────────────────────────────────────────────
 const applyFilter = (key, val) => {
   router.get(route('factures.index'), { ...props.filters, [key]: val, page: 1 }, { preserveState: true })
@@ -243,7 +335,7 @@ const formatDate = (d) => {
 
 const formatMoney = (v) => {
   if (v === null || v === undefined) return '—'
-  return new Intl.NumberFormat('fr-CD', { style: 'currency', currency: 'CDF', maximumFractionDigits: 0 }).format(v)
+  return new Intl.NumberFormat('fr-CM', { style: 'currency', currency: 'XAF', maximumFractionDigits: 0 }).format(v)
 }
 
 const factureStatutLabel   = (s) => ({

@@ -1,5 +1,5 @@
 <template>
-  <div v-if="item.comingSoon" :title="collapsed ? item.label : ''" class="relative group">
+  <div v-if="isComingSoon" :title="collapsed ? item.label : ''" class="relative group">
     <div
       class="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-400 dark:text-gray-500 cursor-not-allowed"
       :class="collapsed ? 'justify-center' : ''"
@@ -51,6 +51,14 @@ const routeExists = (routeName) => {
     return false
   }
 }
+
+const isComingSoon = (() => {
+  try {
+    return Boolean(props.item?.comingSoon) && !routeExists(props.item?.route)
+  } catch {
+    return Boolean(props.item?.comingSoon)
+  }
+})()
 
 const isActive = (routeName) => {
   try {

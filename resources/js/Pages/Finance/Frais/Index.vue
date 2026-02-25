@@ -68,6 +68,13 @@
                 <span v-else class="text-gray-300 dark:text-gray-600">—</span>
               </td>
               <td class="px-6 py-4 flex items-center justify-end gap-2">
+                <Link
+                  :href="route('parametrage.tarifications.index', { frais_id: f.id })"
+                  class="p-1.5 rounded-lg text-gray-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 hover:text-indigo-600 transition-colors"
+                  title="Tarifications"
+                >
+                  <AdjustmentsHorizontalIcon class="w-4 h-4" />
+                </Link>
                 <button @click="openEdit(f)" class="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
                   <PencilSquareIcon class="w-4 h-4" />
                 </button>
@@ -95,7 +102,7 @@
         </div>
         <Input v-model="form.libelle" label="Libellé" placeholder="ex: Frais de scolarité 2025" required :error="form.errors.libelle" />
         <div class="grid grid-cols-2 gap-4">
-          <Input v-model="form.montant_defaut" type="number" label="Montant par défaut (CDF)" placeholder="50000" :error="form.errors.montant_defaut" />
+          <Input v-model="form.montant_defaut" type="number" label="Montant par défaut (XAF)" placeholder="50000" :error="form.errors.montant_defaut" />
           <Input v-model="form.compte_comptable" label="Compte comptable" placeholder="ex: 7011" :error="form.errors.compte_comptable" />
         </div>
         <label class="flex items-center gap-2 cursor-pointer">
@@ -119,9 +126,10 @@ import Badge from '@/Components/UI/Badge.vue'
 import Input from '@/Components/UI/Input.vue'
 import Select from '@/Components/UI/Select.vue'
 import Modal from '@/Components/UI/Modal.vue'
-import { Head, useForm, router } from '@inertiajs/vue3'
+import { Head, useForm, router, Link } from '@inertiajs/vue3'
 import {
   PlusIcon, PencilSquareIcon, TrashIcon, BanknotesIcon, CheckCircleIcon,
+  AdjustmentsHorizontalIcon,
 } from '@heroicons/vue/24/outline'
 
 const props = defineProps({ frais: Array })
@@ -147,7 +155,7 @@ const periodiciteVariant = (p) => ({
   mensuel: 'info', trimestriel: 'primary', semestriel: 'warning', annuel: 'success', unique: 'default',
 }[p] || 'default')
 
-const formatMontant = (v) => new Intl.NumberFormat('fr-CD', { style: 'currency', currency: 'CDF', maximumFractionDigits: 0 }).format(v)
+const formatMontant = (v) => new Intl.NumberFormat('fr-CM', { style: 'currency', currency: 'XAF', maximumFractionDigits: 0 }).format(v)
 
 const openCreate = () => {
   editing.value = null

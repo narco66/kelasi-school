@@ -8,8 +8,11 @@ use App\Domains\People\Models\Eleve;
 use App\Domains\People\Models\Inscription;
 use App\Domains\People\Models\ParentEleve;
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -238,6 +241,31 @@ class EleveController extends Controller
 
         $eleve->parents()->detach($parent->id);
         return back()->with('success', 'Lien parent supprimé.');
+    }
+
+    public function createAccount(Request $request, Eleve $eleve): RedirectResponse
+    {
+        $this->authorize('eleves.manage');
+        abort_if($eleve->etablissement_id !== auth()->user()->etablissement_id, 403);
+        abort_if($eleve->user_id !== null, 409, 'Cet élève a déjà un compte utilisateur.');
+
+        $validated = $request->validate([
+            'email' => 'required|email|unique:users,email',
+        ]);
+
+        DB::transaction(function () use ($eleve, $validated) {
+            $user = User::create([
+                'nom'              => $eleve->nom,
+                'prenom'           => $eleve->prenom,
+                'email'            => $validated['email'],
+                'etablissement_id' => $eleve->etablissement_id,
+                'password'         => Hash::make('Kelasi2025!'),
+            ]);
+            $user->assignRole('eleve');
+            $eleve->update(['user_id' => $user->id]);
+        });
+
+        return back()->with('success', 'Compte créé. Mot de passe provisoire : Kelasi2025!');
     }
 
     // ─── Helpers ──────────────────────────────────────────────────────────────

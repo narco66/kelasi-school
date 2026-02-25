@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\People;
 
 use App\Domains\Academic\Models\AffectationEnseignant;
+use App\Domains\Academic\Models\Matiere;
 use App\Domains\Core\Models\AnneeScolaire;
 use App\Domains\Core\Models\Classe;
 use App\Domains\People\Models\Enseignant;
@@ -28,7 +29,14 @@ class EnseignantController extends Controller
             ->first();
 
         $query = User::whereHas('enseignant', fn($q) => $q->where('etablissement_id', $etablissementId))
-            ->with(['enseignant', 'roles:id,name'])
+            ->with([
+                'enseignant',
+                'roles:id,name',
+                'affectations' => fn($q) => $anneeActive
+                    ? $q->where('annee_scolaire_id', $anneeActive->id)
+                        ->with(['classe:id,libelle', 'matiere:id,libelle,couleur'])
+                    : $q->with(['classe:id,libelle', 'matiere:id,libelle,couleur']),
+            ])
             ->withCount([
                 'affectations as affectations_count' => fn($q) => $anneeActive
                     ? $q->where('annee_scolaire_id', $anneeActive->id)
@@ -56,9 +64,14 @@ class EnseignantController extends Controller
                 ->get(['id', 'libelle', 'niveau_id'])
             : collect();
 
+        $matieres = Matiere::where('etablissement_id', $etablissementId)
+            ->orderBy('libelle')
+            ->get(['id', 'libelle', 'couleur']);
+
         return Inertia::render('People/Enseignants/Index', [
             'enseignants' => $enseignants,
             'classes'     => $classes,
+            'matieres'    => $matieres,
             'anneeActive' => $anneeActive,
             'filters'     => $request->only('search'),
         ]);
@@ -148,5 +161,56 @@ class EnseignantController extends Controller
         $enseignant->delete();
 
         return back()->with('success', 'Enseignant supprimé.');
+    }
+
+    // ─── Affectations ─────────────────────────────────────────────────────────
+
+    public function storeAffectation(Request $request, User $enseignant): RedirectResponse
+    {
+        $this->authorize('enseignants.manage');
+
+        $etablissementId = auth()->user()->etablissement_id;
+        abort_if($enseignant->etablissement_id !== $etablissementId, 403);
+
+        $anneeActive = AnneeScolaire::where('etablissement_id', $etablissementId)
+            ->where('statut', 'active')
+            ->firstOrFail();
+
+        $validated = $request->validate([
+            'classe_id'  => 'required|exists:classes,id',
+            'matiere_id' => 'required|exists:matieres,id',
+        ]);
+
+        // Prevent duplicate
+        $exists = AffectationEnseignant::where('user_id', $enseignant->id)
+            ->where('classe_id', $validated['classe_id'])
+            ->where('matiere_id', $validated['matiere_id'])
+            ->where('annee_scolaire_id', $anneeActive->id)
+            ->exists();
+
+        if ($exists) {
+            return back()->withErrors(['affectation' => 'Cette affectation existe déjà.']);
+        }
+
+        AffectationEnseignant::create([
+            'user_id'           => $enseignant->id,
+            'classe_id'         => $validated['classe_id'],
+            'matiere_id'        => $validated['matiere_id'],
+            'annee_scolaire_id' => $anneeActive->id,
+        ]);
+
+        return back()->with('success', 'Affectation ajoutée.');
+    }
+
+    public function destroyAffectation(User $enseignant, AffectationEnseignant $affectation): RedirectResponse
+    {
+        $this->authorize('enseignants.manage');
+
+        abort_if($enseignant->etablissement_id !== auth()->user()->etablissement_id, 403);
+        abort_if($affectation->user_id !== $enseignant->id, 403);
+
+        $affectation->delete();
+
+        return back()->with('success', 'Affectation supprimée.');
     }
 }

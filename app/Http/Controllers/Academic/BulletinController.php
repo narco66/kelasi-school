@@ -28,7 +28,7 @@ class BulletinController extends Controller
 
     public function index(Request $request): Response
     {
-        $this->authorize('bulletins.view');
+        $this->authorize('viewAny', Bulletin::class);
 
         $etablissementId = auth()->user()->etablissement_id;
 
@@ -86,10 +86,8 @@ class BulletinController extends Controller
 
     public function show(Bulletin $bulletin): Response
     {
-        $this->authorize('bulletins.view');
-
+        $this->authorize('view', $bulletin);
         $bulletin->loadMissing('classe');
-        abort_if($bulletin->classe->etablissement_id !== auth()->user()->etablissement_id, 403);
 
         $bulletin->load([
             'eleve',
@@ -137,6 +135,7 @@ class BulletinController extends Controller
         $classe = Classe::where('id', $validated['classe_id'])
             ->where('etablissement_id', $etablissementId)
             ->firstOrFail();
+        $this->authorize('view', $classe);
 
         $inscriptions = Inscription::where('classe_id', $classe->id)
             ->where('annee_scolaire_id', $validated['annee_scolaire_id'])
@@ -229,6 +228,12 @@ class BulletinController extends Controller
                 ]
             );
         }
+        $this->auditAction('academic.bulletin.generate_periodic_batch', 'Bulletin', null, [
+            'classe_id' => $classe->id,
+            'annee_scolaire_id' => (int) $validated['annee_scolaire_id'],
+            'periode_id' => (int) $validated['periode_id'],
+            'effectif' => $effectif,
+        ]);
 
         return redirect()->route('bulletins.index', [
             'classe_id'  => $classe->id,
@@ -250,6 +255,7 @@ class BulletinController extends Controller
         $classe = Classe::where('id', $validated['classe_id'])
             ->where('etablissement_id', $etablissementId)
             ->firstOrFail();
+        $this->authorize('view', $classe);
 
         $periodes = Periode::where('annee_scolaire_id', $validated['annee_scolaire_id'])
             ->orderBy('rang')
@@ -325,6 +331,12 @@ class BulletinController extends Controller
                 ]));
             }
         }
+        $this->auditAction('academic.bulletin.generate_annual_batch', 'Bulletin', null, [
+            'classe_id' => $classe->id,
+            'annee_scolaire_id' => (int) $validated['annee_scolaire_id'],
+            'effectif' => $effectif,
+            'periodes_count' => $periodes->count(),
+        ]);
 
         return redirect()->route('bulletins.index', [
             'classe_id' => $classe->id,
@@ -334,39 +346,37 @@ class BulletinController extends Controller
 
     public function validate(Bulletin $bulletin): RedirectResponse
     {
-        $this->authorize('bulletins.valider');
-
+        $this->authorize('validateBulletin', $bulletin);
         $bulletin->loadMissing('classe');
-        abort_if($bulletin->classe->etablissement_id !== auth()->user()->etablissement_id, 403);
         abort_if($bulletin->statut !== 'previsualise', 422, 'Statut invalide.');
 
+        $old = $bulletin->toArray();
         $bulletin->update([
             'statut'             => 'valide',
             'user_validateur_id' => auth()->id(),
         ]);
+        $this->auditAction('academic.bulletin.validate', $bulletin, $old, $bulletin->fresh()->toArray());
 
         return back()->with('success', 'Bulletin validé.');
     }
 
     public function lock(Bulletin $bulletin): RedirectResponse
     {
-        $this->authorize('bulletins.verrouiller');
-
+        $this->authorize('lock', $bulletin);
         $bulletin->loadMissing('classe');
-        abort_if($bulletin->classe->etablissement_id !== auth()->user()->etablissement_id, 403);
         abort_if($bulletin->statut !== 'valide', 422, 'Statut invalide.');
 
+        $old = $bulletin->toArray();
         $bulletin->update(['statut' => 'verrouille']);
+        $this->auditAction('academic.bulletin.lock', $bulletin, $old, $bulletin->fresh()->toArray());
 
         return back()->with('success', 'Bulletin verrouillé.');
     }
 
     public function saveDecision(Request $request, Bulletin $bulletin): RedirectResponse
     {
-        $this->authorize('bulletins.valider');
-
+        $this->authorize('saveDecision', $bulletin);
         $bulletin->loadMissing('classe');
-        abort_if($bulletin->classe->etablissement_id !== auth()->user()->etablissement_id, 403);
         abort_if($bulletin->type !== 'annuel', 422, 'La décision ne s\'applique qu\'aux bulletins annuels.');
 
         $validated = $request->validate([
@@ -375,9 +385,17 @@ class BulletinController extends Controller
             'justification' => 'nullable|string|max:500',
         ]);
 
-        DecisionAnnuelle::updateOrCreate(
+        $existingDecision = DecisionAnnuelle::where('bulletin_id', $bulletin->id)->first();
+        $decision = DecisionAnnuelle::updateOrCreate(
             ['bulletin_id' => $bulletin->id],
             array_merge($validated, ['user_id' => auth()->id()])
+        );
+        $this->auditAction(
+            'academic.bulletin.decision.save',
+            $bulletin,
+            $existingDecision?->toArray(),
+            $decision->fresh()->toArray(),
+            $validated['justification'] ?? null
         );
 
         return back()->with('success', 'Décision annuelle enregistrée.');
@@ -385,27 +403,25 @@ class BulletinController extends Controller
 
     public function saveAppreciation(Request $request, Bulletin $bulletin): RedirectResponse
     {
-        $this->authorize('bulletins.valider');
-
+        $this->authorize('updateAppreciation', $bulletin);
         $bulletin->loadMissing('classe');
-        abort_if($bulletin->classe->etablissement_id !== auth()->user()->etablissement_id, 403);
 
         $validated = $request->validate([
             'appreciation_generale'  => 'nullable|string|max:500',
             'appreciation_direction' => 'nullable|string|max:500',
         ]);
 
+        $old = $bulletin->toArray();
         $bulletin->update($validated);
+        $this->auditAction('academic.bulletin.appreciation.update', $bulletin, $old, $bulletin->fresh()->toArray());
 
         return back()->with('success', 'Appréciations enregistrées.');
     }
 
     public function pdf(Bulletin $bulletin): mixed
     {
-        $this->authorize('bulletins.view');
-
+        $this->authorize('download', $bulletin);
         $bulletin->loadMissing('classe');
-        abort_if($bulletin->classe->etablissement_id !== auth()->user()->etablissement_id, 403);
 
         $bulletin->load([
             'eleve',

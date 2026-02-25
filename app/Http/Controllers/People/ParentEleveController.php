@@ -4,8 +4,11 @@ namespace App\Http\Controllers\People;
 
 use App\Domains\People\Models\ParentEleve;
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -87,5 +90,27 @@ class ParentEleveController extends Controller
         $parent->delete();
 
         return back()->with('success', 'Parent supprimé.');
+    }
+
+    public function createAccount(ParentEleve $parent): RedirectResponse
+    {
+        $this->authorize('parents.manage');
+        abort_if($parent->etablissement_id !== auth()->user()->etablissement_id, 403);
+        abort_if($parent->user_id !== null, 409, 'Ce parent a déjà un compte utilisateur.');
+        abort_if(empty($parent->email), 422, 'Ce parent n\'a pas d\'adresse email enregistrée.');
+
+        DB::transaction(function () use ($parent) {
+            $user = User::create([
+                'nom'              => $parent->nom,
+                'prenom'           => $parent->prenom,
+                'email'            => $parent->email,
+                'etablissement_id' => $parent->etablissement_id,
+                'password'         => Hash::make('Kelasi2025!'),
+            ]);
+            $user->assignRole('parent');
+            $parent->update(['user_id' => $user->id]);
+        });
+
+        return back()->with('success', 'Compte créé. Mot de passe provisoire : Kelasi2025!');
     }
 }

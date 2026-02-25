@@ -33,12 +33,13 @@
               <th class="text-left px-6 py-3.5 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Contact</th>
               <th class="text-left px-6 py-3.5 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Profession</th>
               <th class="text-center px-6 py-3.5 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Enfants</th>
+              <th class="text-center px-6 py-3.5 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Compte</th>
               <th class="text-right px-6 py-3.5 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
             <tr v-if="parents.data.length === 0">
-              <td colspan="5" class="px-6 py-16 text-center">
+              <td colspan="6" class="px-6 py-16 text-center">
                 <UsersIcon class="w-12 h-12 text-gray-300 dark:text-gray-700 mx-auto mb-3" />
                 <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">Aucun parent trouvé</p>
                 <Button size="sm" @click="openCreate">Ajouter un parent</Button>
@@ -72,6 +73,20 @@
                 <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 text-xs font-bold">
                   {{ p.eleves_count }}
                 </span>
+              </td>
+              <td class="px-6 py-4 text-center">
+                <span v-if="p.user_id" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
+                  <CheckCircleIcon class="w-3.5 h-3.5" /> Compte
+                </span>
+                <button
+                  v-else-if="p.email"
+                  @click="createAccount(p)"
+                  class="p-1.5 rounded-lg text-gray-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+                  title="Créer un compte utilisateur"
+                >
+                  <UserPlusIcon class="w-4 h-4" />
+                </button>
+                <span v-else class="text-gray-300 dark:text-gray-600 text-xs" title="Aucun email">—</span>
               </td>
               <td class="px-6 py-4">
                 <div class="flex items-center justify-end gap-1">
@@ -146,6 +161,7 @@ import Modal from '@/Components/UI/Modal.vue'
 import { Head, useForm, router, Link } from '@inertiajs/vue3'
 import {
   PlusIcon, PencilSquareIcon, TrashIcon, UsersIcon, MagnifyingGlassIcon,
+  UserPlusIcon, CheckCircleIcon,
 } from '@heroicons/vue/24/outline'
 
 const props = defineProps({
@@ -196,4 +212,9 @@ const deleteParent = (p) => {
 const debouncedSearch = useDebounceFn((e) => {
   router.get(route('parents.index'), { ...props.filters, search: e.target.value, page: 1 }, { preserveState: true })
 }, 350)
+
+const createAccount = (p) => {
+  if (!confirm(`Créer un compte utilisateur pour ${p.prenom} ${p.nom} ?\nEmail : ${p.email}\nMot de passe provisoire : Kelasi2025!`)) return
+  router.post(route('parents.creer-compte', p.id))
+}
 </script>
