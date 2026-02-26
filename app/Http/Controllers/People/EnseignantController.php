@@ -88,6 +88,7 @@ class EnseignantController extends Controller
             'nom'                 => 'required|string|max:100',
             'email'               => 'required|email|unique:users,email',
             'telephone'           => 'nullable|string|max:20',
+            'matricule'           => 'nullable|string|max:50',
             'specialite'          => 'nullable|string|max:150',
             'diplome'             => 'nullable|string|max:150',
             'type_contrat'        => 'nullable|string|max:50',
@@ -109,6 +110,7 @@ class EnseignantController extends Controller
             Enseignant::create([
                 'user_id'          => $user->id,
                 'etablissement_id' => $etablissementId,
+                'matricule'        => $validated['matricule'] ?? null,
                 'specialite'       => $validated['specialite'] ?? null,
                 'diplome'          => $validated['diplome'] ?? null,
                 'type_contrat'     => $validated['type_contrat'] ?? null,
@@ -129,6 +131,7 @@ class EnseignantController extends Controller
             'prenom'        => 'required|string|max:100',
             'nom'           => 'required|string|max:100',
             'telephone'     => 'nullable|string|max:20',
+            'matricule'     => 'nullable|string|max:50',
             'specialite'    => 'nullable|string|max:150',
             'diplome'       => 'nullable|string|max:150',
             'type_contrat'  => 'nullable|string|max:50',
@@ -142,6 +145,7 @@ class EnseignantController extends Controller
         ]);
 
         $enseignant->enseignant?->update([
+            'matricule'     => $validated['matricule'] ?? null,
             'specialite'    => $validated['specialite'] ?? null,
             'diplome'       => $validated['diplome'] ?? null,
             'type_contrat'  => $validated['type_contrat'] ?? null,

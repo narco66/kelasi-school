@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(php -r \"echo file_get_contents\\(''C:/Users/HP/Desktop/test1.pdf''\\);\")",
+      "Bash(php -r \":*)"
+    ]
+  }
+}

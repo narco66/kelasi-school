@@ -107,7 +107,7 @@
   .sig-label  { font-size: 7.5pt; color: #718096; margin-bottom: 12px; }
   .sig-line   { border-top: 1px solid #4a5568; margin-top: 14px; font-size: 8pt; font-weight: bold; }
   .qr-block   { text-align: right; }
-  .qr-block img { width: 22mm; height: 22mm; }
+  .qr-block img, .qr-block svg { width: 22mm; height: 22mm; }
   .qr-code    { font-family: monospace; font-size: 7pt; color: #718096; margin-top: 2px; word-break: break-all; }
   .verify-url { font-size: 6.5pt; color: #718096; word-break: break-all; margin-top: 2px; }
 
@@ -365,7 +365,7 @@
       </td>
       <td style="width:34%;" class="qr-block">
         @if($qrBase64)
-          <img src="{{ $qrBase64 }}" alt="QR">
+          <div style="width:22mm;height:22mm;display:inline-block;">{!! $qrBase64 !!}</div>
           <div class="qr-code">{{ $bulletin->code_verification }}</div>
           <div class="verify-url">Vérifier : {{ $verifyUrl }}</div>
         @endif

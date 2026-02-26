@@ -20,7 +20,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
-use SimpleSoftware\QrCode\Facades\QrCode;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class BulletinController extends Controller
 {
@@ -447,10 +447,9 @@ class BulletinController extends Controller
             ->orderBy('rang')
             ->get(['id', 'libelle', 'rang']);
 
-        // QR code → base64 PNG
+        // QR code → inline SVG (GD-compatible, no Imagick needed)
         $verifyUrl = route('verification.public', $bulletin->code_verification);
-        $qrPng     = QrCode::format('png')->size(120)->generate($verifyUrl);
-        $qrBase64  = 'data:image/png;base64,' . base64_encode($qrPng);
+        $qrBase64  = QrCode::format('svg')->size(120)->generate($verifyUrl);
 
         // Logo → base64
         $logoBase64 = null;
@@ -489,7 +488,7 @@ class BulletinController extends Controller
             ->with([
                 'eleve:id,nom,prenom,matricule',
                 'classe:id,libelle',
-                'anneeScolaire:id,libelle,code',
+                'anneeScolaire:id,code',
                 'periode:id,libelle',
                 'decision',
             ])

@@ -54,7 +54,6 @@
     background: rgba(99,102,241,0.08);
     border-radius: 2px;
     padding: 2px 4px;
-    height: 100%;
   }
   .seance-subject { font-weight: bold; font-size: 7.5pt; color: #1a202c; }
   .seance-teacher { font-size: 7pt; color: #4a5568; }
@@ -131,7 +130,13 @@
         @endphp
         <td @if(!$seance) class="empty-cell" @endif>
           @if($seance)
-          <div class="seance-card" style="border-left-color: {{ $color }}; background: {{ $color }}15;">
+          @php
+            $hex = ltrim($color, '#');
+            $r = hexdec(substr($hex, 0, 2));
+            $g = hexdec(substr($hex, 2, 2));
+            $b = hexdec(substr($hex, 4, 2));
+          @endphp
+          <div class="seance-card" style="border-left-color: {{ $color }}; background: rgba({{ $r }},{{ $g }},{{ $b }},0.08);">
             <div class="seance-subject" style="color: {{ $color }};">{{ $seance->matiere?->libelle }}</div>
             <div class="seance-teacher">{{ $seance->enseignant?->prenom }} {{ $seance->enseignant?->nom }}</div>
             @if($seance->salle)

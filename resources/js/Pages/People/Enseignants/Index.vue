@@ -63,27 +63,27 @@
                 <div class="flex items-center gap-3">
                   <div class="w-8 h-8 rounded-full bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center shrink-0">
                     <span class="text-xs font-bold text-primary-700 dark:text-primary-400">
-                      {{ initials(e.user?.prenom, e.user?.nom) }}
+                      {{ initials(e.prenom, e.nom) }}
                     </span>
                   </div>
                   <div>
-                    <p class="font-medium text-gray-900 dark:text-white">{{ e.user?.prenom }} {{ e.user?.nom }}</p>
-                    <p class="text-xs text-gray-400">{{ e.user?.telephone || '—' }}</p>
+                    <p class="font-medium text-gray-900 dark:text-white">{{ e.prenom }} {{ e.nom }}</p>
+                    <p class="text-xs text-gray-400">{{ e.telephone || '—' }}</p>
                   </div>
                 </div>
               </td>
               <!-- Matricule -->
               <td class="px-6 py-3 font-mono text-xs text-gray-500 dark:text-gray-400">
-                {{ e.matricule || '—' }}
+                {{ e.enseignant?.matricule || '—' }}
               </td>
               <!-- Spécialité -->
               <td class="px-6 py-3 text-gray-500 dark:text-gray-400 text-sm">
-                {{ e.specialite || '—' }}
+                {{ e.enseignant?.specialite || '—' }}
               </td>
               <!-- Contrat -->
               <td class="px-6 py-3">
-                <Badge v-if="e.type_contrat" :variant="contratVariant(e.type_contrat)">
-                  {{ contratLabel(e.type_contrat) }}
+                <Badge v-if="e.enseignant?.type_contrat" :variant="contratVariant(e.enseignant?.type_contrat)">
+                  {{ contratLabel(e.enseignant?.type_contrat) }}
                 </Badge>
                 <span v-else class="text-gray-400 text-xs">—</span>
               </td>
@@ -94,7 +94,7 @@
                 </span>
               </td>
               <!-- Email -->
-              <td class="px-6 py-3 text-gray-500 dark:text-gray-400 text-xs">{{ e.user?.email }}</td>
+              <td class="px-6 py-3 text-gray-500 dark:text-gray-400 text-xs">{{ e.email }}</td>
               <!-- Actions -->
               <td class="px-6 py-3">
                 <div class="flex items-center justify-end gap-1">
@@ -381,14 +381,14 @@ const editForm = useForm({
 
 const openEdit = (e) => {
   editTarget.value = e
-  editForm.prenom        = e.user?.prenom || ''
-  editForm.nom           = e.user?.nom || ''
-  editForm.email         = e.user?.email || ''
-  editForm.telephone     = e.user?.telephone || ''
-  editForm.matricule     = e.matricule || ''
-  editForm.specialite    = e.specialite || ''
-  editForm.type_contrat  = e.type_contrat || ''
-  editForm.date_embauche = e.date_embauche ? e.date_embauche.substring(0, 10) : ''
+  editForm.prenom        = e.prenom || ''
+  editForm.nom           = e.nom || ''
+  editForm.email         = e.email || ''
+  editForm.telephone     = e.telephone || ''
+  editForm.matricule     = e.enseignant?.matricule || ''
+  editForm.specialite    = e.enseignant?.specialite || ''
+  editForm.type_contrat  = e.enseignant?.type_contrat || ''
+  editForm.date_embauche = e.enseignant?.date_embauche ? e.enseignant.date_embauche.substring(0, 10) : ''
   showEdit.value = true
 }
 const closeEdit = () => { showEdit.value = false; editForm.clearErrors() }
@@ -401,7 +401,7 @@ const submitEdit = () => {
 
 // ─── Delete ──────────────────────────────────────────────────────────────────
 const deleteEnseignant = (e) => {
-  if (!confirm(`Supprimer l'enseignant ${e.user?.prenom} ${e.user?.nom} ? Cette action supprimera également son compte.`)) return
+  if (!confirm(`Supprimer l'enseignant ${e.prenom} ${e.nom} ? Cette action supprimera également son compte.`)) return
   router.delete(route('enseignants.destroy', e.id))
 }
 

@@ -221,7 +221,7 @@ import {
   ArrowRightOnRectangleIcon,
   HomeIcon, Cog6ToothIcon, AcademicCapIcon, UserGroupIcon,
   ClipboardDocumentListIcon, BanknotesIcon, CalendarDaysIcon,
-  ChartBarIcon, BuildingLibraryIcon, UsersIcon, ClockIcon,
+  ChartBarIcon, UsersIcon, ClockIcon,
   DocumentTextIcon, InboxIcon,
 } from '@heroicons/vue/24/outline'
 
@@ -344,19 +344,7 @@ const staticNavGroups = [
   {
     label: 'Paramétrage',
     items: [
-      { label: 'Établissement',   route: 'parametrage.etablissement.edit',       icon: BuildingLibraryIcon, permission: 'etablissement.edit' },
-      { label: 'Années scolaires', route: 'parametrage.annees-scolaires.index',  icon: CalendarDaysIcon, permission: 'annees.view' },
-      { label: 'Cycles',          route: 'parametrage.cycles.index',             icon: AcademicCapIcon, permission: 'cycles.view' },
-      { label: 'Niveaux',         route: 'parametrage.niveaux.index',            icon: AcademicCapIcon, permission: 'niveaux.view' },
-      { label: 'Classes',         route: 'parametrage.classes.index',            icon: UserGroupIcon, permission: 'classes.view' },
-      { label: 'Salles',          route: 'parametrage.salles.index',             icon: BuildingLibraryIcon, permission: 'salles.view' },
-      { label: 'Matières',        route: 'parametrage.matieres.index',           icon: AcademicCapIcon, permission: 'matieres.view' },
-      { label: 'Périodes',        route: 'parametrage.periodes.index',           icon: CalendarDaysIcon, permission: 'periodes.view' },
-      { label: 'Types d\'éval.',  route: 'parametrage.types-evaluation.index',   icon: ClipboardDocumentListIcon, permission: 'type_evaluations.view' },
-      { label: 'Frais scolaires', route: 'parametrage.frais.index',              icon: BanknotesIcon, permission: 'frais.view' },
-      { label: 'Tarifications',   route: 'parametrage.tarifications.index',      icon: BanknotesIcon, permission: 'frais.view' },
-      { label: 'Créneaux EDT',    route: 'parametrage.creneaux.index',           icon: CalendarDaysIcon, permission: 'edt.view' },
-      { label: 'Paramètres',      route: 'parametrage.settings',                 icon: Cog6ToothIcon, permission: 'etablissement.edit' },
+      { label: 'Paramètres', route: 'parametrage.settings', icon: Cog6ToothIcon, permission: 'etablissement.edit' },
     ],
   },
 ]
