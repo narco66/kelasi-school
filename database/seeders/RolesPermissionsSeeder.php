@@ -85,6 +85,13 @@ class RolesPermissionsSeeder extends Seeder
 
             // Notifications
             'notifications.view', 'notifications.send',
+
+            // Documents administratifs
+            'documents.view', 'documents.create', 'documents.submit',
+            'documents.validate', 'documents.print', 'documents.archive',
+            'documents.cancel', 'documents.manage_templates', 'documents.manage_sequences',
+            'billets.manage',
+            'attestations.manage',
         ];
 
         foreach ($permissions as $perm) {
@@ -114,6 +121,11 @@ class RolesPermissionsSeeder extends Seeder
             'audit.view',
             'users.view', 'users.create', 'users.edit',
             'absences.view', 'absences.saisir', 'incidents.view', 'incidents.saisir',
+            // Documents : direction valide + signe + gère les templates
+            'documents.view', 'documents.create', 'documents.submit',
+            'documents.validate', 'documents.print', 'documents.archive', 'documents.cancel',
+            'documents.manage_templates', 'documents.manage_sequences',
+            'billets.manage', 'attestations.manage',
         ]);
 
         $secretariat = Role::firstOrCreate(['name' => 'secretariat']);
@@ -127,6 +139,9 @@ class RolesPermissionsSeeder extends Seeder
             'incidents.view', 'incidents.saisir',
             'edt.view',
             'rapports.view',
+            // Documents : secrétariat crée et soumet
+            'documents.view', 'documents.create', 'documents.submit', 'documents.print',
+            'attestations.manage',
         ]);
 
         $comptable = Role::firstOrCreate(['name' => 'comptable']);
@@ -148,6 +163,7 @@ class RolesPermissionsSeeder extends Seeder
             'bulletins.view',
             'edt.view',
             'absences.saisir', 'absences.view',
+            'incidents.view', 'incidents.saisir',
             'rapports.view',
         ]);
 
@@ -159,6 +175,10 @@ class RolesPermissionsSeeder extends Seeder
             'edt.view', 'edt.create', 'edt.edit', 'edt.valider',
             'classes.view', 'niveaux.view',
             'rapports.view',
+            // Documents : CPE/Surveillant valide les billets
+            'documents.view', 'documents.create', 'documents.submit',
+            'documents.validate', 'documents.print', 'documents.cancel',
+            'billets.manage',
         ]);
 
         $parent = Role::firstOrCreate(['name' => 'parent']);

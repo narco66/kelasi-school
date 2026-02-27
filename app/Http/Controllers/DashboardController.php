@@ -23,13 +23,13 @@ class DashboardController extends Controller
 
         // Role-based redirect
         if ($user->hasRole('parent')) {
-            return redirect()->route('portail.parent');
+            return redirect()->route('portail.parent.index');
         }
         if ($user->hasRole('eleve')) {
-            return redirect()->route('portail.eleve');
+            return redirect()->route('portail.eleve.index');
         }
         if ($user->hasRole('enseignant') && ! $user->hasAnyRole(['direction', 'super_admin', 'secretariat'])) {
-            return redirect()->route('portail.enseignant');
+            return redirect()->route('portail.enseignant.index');
         }
 
         $anneeActive = AnneeScolaire::where('etablissement_id', $user->etablissement_id)

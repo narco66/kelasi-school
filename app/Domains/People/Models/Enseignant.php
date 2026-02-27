@@ -22,6 +22,24 @@ class Enseignant extends Model
         'charge_horaire_max' => 'decimal:1',
     ];
 
+    // Expose nom/prenom/statut depuis la relation user
+    protected $appends = ['nom', 'prenom', 'statut'];
+
+    public function getNomAttribute(): ?string
+    {
+        return $this->user?->nom;
+    }
+
+    public function getPrenomAttribute(): ?string
+    {
+        return $this->user?->prenom;
+    }
+
+    public function getStatutAttribute(): ?string
+    {
+        return $this->user?->statut;
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

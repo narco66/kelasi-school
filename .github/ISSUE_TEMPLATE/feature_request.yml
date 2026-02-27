@@ -1,0 +1,43 @@
+name: "✨ Feature Request"
+description: Proposer une nouvelle fonctionnalité
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Avant de soumettre, vérifiez que la fonctionnalité n'est pas déjà planifiée dans les issues ouvertes.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problème à résoudre
+      description: Quel problème cette fonctionnalité résoudrait-elle ?
+      placeholder: "En tant que [rôle], j'ai besoin de [besoin] pour [objectif]."
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Solution proposée
+      description: Description de la fonctionnalité souhaitée.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considérées
+      description: D'autres approches envisagées ?
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priorité estimée
+      options:
+        - Critique — bloque un workflow essentiel
+        - Haute — amélioration significative
+        - Moyenne — utile mais non urgent
+        - Basse — nice-to-have
+    validations:
+      required: true

@@ -222,7 +222,8 @@ import {
   HomeIcon, Cog6ToothIcon, AcademicCapIcon, UserGroupIcon,
   ClipboardDocumentListIcon, BanknotesIcon, CalendarDaysIcon,
   ChartBarIcon, UsersIcon, ClockIcon,
-  DocumentTextIcon, InboxIcon,
+  DocumentTextIcon, InboxIcon, ShieldExclamationIcon,
+  TicketIcon, BriefcaseIcon,
 } from '@heroicons/vue/24/outline'
 
 const props = defineProps({ title: String })
@@ -317,7 +318,8 @@ const staticNavGroups = [
       { label: 'Élèves',          route: 'eleves.index',       icon: AcademicCapIcon },
       { label: 'Parents & Tuteurs', route: 'parents.index',    icon: UsersIcon },
       { label: 'Enseignants',     route: 'enseignants.index',  icon: UserGroupIcon },
-      { label: 'Absences',        route: 'absences.index',     icon: ClockIcon },
+      { label: 'Absences',        route: 'absences.index',     icon: ClockIcon,                permission: 'absences.view' },
+      { label: 'Discipline',      route: 'incidents.index',    icon: ShieldExclamationIcon,    permission: 'incidents.view' },
       { label: 'Évaluations',     route: 'evaluations.index',  icon: ClipboardDocumentListIcon },
       { label: 'Bulletins',       route: 'bulletins.index',    icon: DocumentTextIcon },
     ],
@@ -333,6 +335,15 @@ const staticNavGroups = [
     items: [
       { label: 'Facturation', route: 'factures.index', icon: BanknotesIcon },
       { label: 'Caisse',      route: 'caisse.index',   icon: BanknotesIcon },
+    ],
+  },
+  {
+    label: 'Administration',
+    items: [
+      { label: 'Documents officiels',    route: 'documents.dashboard',                  icon: DocumentTextIcon,  permission: 'documents.view' },
+      { label: 'Billets de mouvement',   route: 'documents.billets.index',              icon: TicketIcon,        permission: 'billets.manage' },
+      { label: 'Attestations inscription', route: 'documents.attestations-inscription.index', icon: AcademicCapIcon, permission: 'attestations.manage' },
+      { label: 'Attestations emploi',    route: 'documents.attestations-emploi.index',  icon: BriefcaseIcon,     permission: 'attestations.manage' },
     ],
   },
   {
@@ -361,25 +372,30 @@ const visibleStaticNavGroups = computed(() =>
 const navGroups = computed(() => {
   if (isParent.value) {
     return [{ label: 'Mon espace', items: [
-      { label: 'Mon portail', route: 'portail.parent', icon: HomeIcon },
-      { label: 'Notifications', route: 'notifications.index', icon: BellIcon },
+      { label: 'Tableau de bord', route: 'portail.parent.index', icon: HomeIcon },
+      { label: 'Notifications',   route: 'notifications.index',  icon: BellIcon },
     ]}]
   }
   if (isEleve.value) {
     return [{ label: 'Mon espace', items: [
-      { label: 'Mon portail', route: 'portail.eleve', icon: HomeIcon },
-      { label: 'Notifications', route: 'notifications.index', icon: BellIcon },
+      { label: 'Tableau de bord',  route: 'portail.eleve.index',     icon: HomeIcon },
+      { label: 'Mes notes',        route: 'portail.eleve.notes',     icon: AcademicCapIcon },
+      { label: 'Emploi du temps',  route: 'portail.eleve.edt',       icon: CalendarDaysIcon },
+      { label: 'Mes absences',     route: 'portail.eleve.absences',  icon: ClockIcon },
+      { label: 'Mes documents',    route: 'portail.eleve.documents', icon: DocumentTextIcon },
+      { label: 'Notifications',    route: 'notifications.index',     icon: BellIcon },
     ]}]
   }
   if (isEnseignantOnly.value) {
     return [
       { label: 'Mon espace', items: [
-        { label: 'Mon portail', route: 'portail.enseignant', icon: HomeIcon },
-        { label: 'Évaluations', route: 'evaluations.index', icon: ClipboardDocumentListIcon },
-        { label: 'Absences', route: 'absences.index', icon: ClockIcon },
-        { label: 'Emplois du temps', route: 'edt.index', icon: CalendarDaysIcon },
-        { label: 'Bulletins', route: 'bulletins.index', icon: ClipboardDocumentListIcon },
-        { label: 'Notifications', route: 'notifications.index', icon: BellIcon },
+        { label: 'Tableau de bord',    route: 'portail.enseignant.index', icon: HomeIcon },
+        { label: 'Mon emploi du temps',route: 'portail.enseignant.edt',   icon: CalendarDaysIcon },
+        { label: 'Évaluations',        route: 'evaluations.index',        icon: ClipboardDocumentListIcon },
+        { label: 'Absences',           route: 'absences.index',            icon: ClockIcon },
+        { label: 'Discipline',         route: 'incidents.index',           icon: ShieldExclamationIcon },
+        { label: 'Bulletins',          route: 'bulletins.index',           icon: ClipboardDocumentListIcon },
+        { label: 'Notifications',      route: 'notifications.index',       icon: BellIcon },
       ]},
     ]
   }

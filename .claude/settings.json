@@ -2,7 +2,14 @@
   "permissions": {
     "allow": [
       "Bash(php -r \"echo file_get_contents\\(''C:/Users/HP/Desktop/test1.pdf''\\);\")",
-      "Bash(php -r \":*)"
+      "Bash(php -r \":*)",
+      "Bash(xargs grep -l \"incidents_disciplinaires\\\\|IncidentDisciplinaire\")",
+      "Bash(xargs grep -l \"incident\\\\|Incident\\\\|discipline\\\\|Discipline\")",
+      "Bash(find /c/laragon/www/KELASI-SCHOOL/app/Http/Controllers -type f -name \"*.php\" -exec grep -l \"incident\\\\|Incident\\\\|discipline\\\\|Discipline\" {} ;)",
+      "Bash(find /c/laragon/www/KELASI-SCHOOL/app -type f -name \"*.php\" -exec grep -l \"Table.*incident\\\\|incidents_disciplinaires\" {} ;)",
+      "Bash(xargs grep -l \"IncidentDisciplinaire\\\\|incident_disciplinaire\")",
+      "Bash(php artisan permission:cache-reset)",
+      "Bash(php artisan db:seed --class=DocumentTypeSeeder)"
     ]
   }
 }

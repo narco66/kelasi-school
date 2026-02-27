@@ -76,6 +76,11 @@ class Eleve extends Model
         return $this->hasMany(\App\Domains\People\Models\Absence::class);
     }
 
+    public function incidents(): HasMany
+    {
+        return $this->hasMany(\App\Domains\People\Models\IncidentDisciplinaire::class);
+    }
+
     public function getFullNameAttribute(): string
     {
         return "{$this->prenom} {$this->nom}";

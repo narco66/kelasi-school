@@ -1,74 +1,315 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+<div align="center">
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+# 🏫 Kelasi School
 
-## About Laravel
+**Système de gestion scolaire complet — Laravel 12 · Inertia.js v3 · Vue 3**
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+[![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)](https://php.net)
+[![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)](https://laravel.com)
+[![Vue](https://img.shields.io/badge/Vue-3-4FC08D?logo=vue.js&logoColor=white)](https://vuejs.org)
+[![Tailwind](https://img.shields.io/badge/Tailwind-CSS%204-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![License](https://img.shields.io/badge/Licence-MIT-green)](LICENSE)
+[![Tests](https://img.shields.io/badge/Tests-PHPUnit%2011-blue)](tests/)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+</div>
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Présentation
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+**Kelasi School** est une plateforme numérique de gestion scolaire couvrant l'ensemble du cycle de vie d'un établissement : inscriptions, emploi du temps, évaluations, bulletins, finances, documents administratifs et portails self-service pour élèves, parents et enseignants.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Fonctionnalités principales
 
-## Laravel Sponsors
+| Module | Description |
+|--------|-------------|
+| 👥 **Élèves & Parents** | Inscriptions, profils, lien parent-enfant, comptes utilisateurs |
+| 📚 **Académique** | Évaluations, saisie de notes, bulletins PDF avec QR code |
+| 📅 **Emploi du temps** | Grille hebdomadaire, publication, export PDF |
+| 💰 **Finance** | Facturation, paiements, caisse journalière, reçus PDF |
+| 📄 **Documents** | Billets de mouvement, attestations, vérification publique |
+| 🔔 **Notifications** | Centre de notifications in-app |
+| 📊 **Rapports** | Export Excel/PDF des données agrégées |
+| 🔐 **Portails** | Espaces dédiés élève, parent et enseignant (RBAC) |
+| ⚙️ **Paramétrage** | Cycles, niveaux, classes, frais, créneaux horaires |
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+---
 
-### Premium Partners
+## Stack technique
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+| Couche | Technologie | Version |
+|--------|-------------|---------|
+| Backend | Laravel | 12 |
+| Frontend | Vue 3 + Inertia.js | 3.x |
+| CSS | Tailwind CSS | 4 |
+| Build | Vite | 7 |
+| Auth / RBAC | Spatie Laravel-Permission | ^7.2 |
+| PDF | barryvdh/laravel-dompdf | ^3.1 |
+| QR Code | simplesoftwareio/simple-qrcode | ^4.2 |
+| Excel | maatwebsite/excel | ^3.1 |
+| Routing côté client | Ziggy | ^2.6 |
+| Base de données | MySQL 8+ (SQLite pour les tests) | — |
+| Tests | PHPUnit | ^11.5 |
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Prérequis
 
-## Code of Conduct
+- **PHP** 8.2 ou supérieur avec extensions : `mbstring`, `pdo_mysql`, `gd`, `zip`, `xml`, `intl`
+- **Composer** 2.x
+- **Node.js** 20 LTS et npm 10+
+- **MySQL** 8.0+ (ou MariaDB 10.6+)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## Installation
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-## Sprint 10 (Qualite / Securite / Conformite)
-
-Artifacts added in `docs/sprint-10/`:
-
-- `audit-exhaustif.md`
-- `documentation-technique.md`
-- `guide-utilisateur.md`
-
-Useful commands:
+### 1. Cloner le dépôt
 
 ```bash
-php artisan db:seed --class=Database\\Seeders\\DemoDataSeeder
-php artisan db:seed --class=Database\\Seeders\\QaFixturesSeeder
-php artisan test
+git clone https://github.com/<votre-org>/kelasi-school.git
+cd kelasi-school
 ```
+
+### 2. Installer les dépendances
+
+```bash
+composer install
+npm install
+```
+
+### 3. Configurer l'environnement
+
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+
+Éditer `.env` et renseigner au minimum :
+
+```dotenv
+APP_NAME="Kelasi School"
+APP_URL=http://kelasi-school.test
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=kelasi_school
+DB_USERNAME=root
+DB_PASSWORD=votre_mot_de_passe
+```
+
+### 4. Créer la base de données
+
+```sql
+CREATE DATABASE kelasi_school CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+### 5. Migrations et données de démonstration
+
+```bash
+# Migrations uniquement
+php artisan migrate
+
+# Migrations + données complètes (recommandé pour le développement)
+php artisan migrate --seed
+```
+
+> Le seeding complet crée ~300 élèves, 25 enseignants, 10 classes, des évaluations, bulletins et factures de démonstration.
+
+### 6. Lien de stockage et build
+
+```bash
+php artisan storage:link
+npm run build
+```
+
+### 7. Lancer le serveur de développement
+
+```bash
+# Serveur PHP + Vite + Queue + Logs en parallèle
+composer run dev
+```
+
+L'application est disponible sur `http://localhost:8000` (ou l'URL définie dans `APP_URL`).
+
+---
+
+## Comptes de démonstration
+
+### Administration
+
+| Rôle | E-mail | Mot de passe |
+|------|--------|--------------|
+| Super Admin | `admin@kelasi.school` | `password` |
+| Direction | `direction@kelasi.school` | `password` |
+| Comptable | `comptable@kelasi.school` | `password` |
+| Enseignant | `prof@kelasi.school` | `password` |
+
+### Portails self-service
+
+| Portail | E-mail | Mot de passe | Données disponibles |
+|---------|--------|--------------|---------------------|
+| Élève | `eleve.demo@school.test` | `Password123!` | Notes T1, absences, bulletin, facture |
+| Parent | `parent.demo@school.test` | `Password123!` | 2 enfants liés |
+| Enseignant | `enseignant.demo@school.test` | `Password123!` | 3 classes + évaluations à saisir |
+
+---
+
+## Commandes utiles
+
+```bash
+# Lancer les tests
+php artisan test
+# ou
+composer test
+
+# Vérifier les routes portail
+php artisan route:list --name=portail
+
+# Re-seeder les comptes portails démo (idempotent)
+php artisan db:seed --class=DemoPortailAccountsSeeder
+
+# Re-seeder les données complètes (idempotent)
+php artisan db:seed --class=DemoScaleSeeder
+
+# Réinitialiser et re-seeder depuis zéro
+php artisan migrate:fresh --seed
+
+# Build frontend
+npm run build
+
+# Dev frontend avec HMR
+npm run dev
+
+# Linter PHP (Laravel Pint)
+./vendor/bin/pint
+
+# Tinker
+php artisan tinker
+```
+
+---
+
+## Structure du projet
+
+```
+kelasi-school/
+├── app/
+│   ├── Domains/                # Architecture Domain-Driven Design
+│   │   ├── Academic/           # Évaluations, Notes, Bulletins, EDT
+│   │   ├── Comms/              # Notifications
+│   │   ├── Core/               # Etablissement, AnneeScolaire, Classe…
+│   │   ├── Documents/          # Billets, Attestations
+│   │   ├── Finance/            # Factures, Paiements, Caisse
+│   │   ├── People/             # Elève, Enseignant, Parent, Absence
+│   │   └── Portal/             # Services de scope pour les portails
+│   ├── Http/Controllers/
+│   │   ├── Portail/            # PortailEleve, PortailParent, PortailEnseignant
+│   │   └── …
+│   └── Policies/               # PortailElevePolicy, PortailParentPolicy…
+├── database/
+│   ├── migrations/
+│   └── seeders/
+│       ├── DatabaseSeeder.php
+│       ├── RolesPermissionsSeeder.php
+│       ├── EtablissementSeeder.php
+│       ├── DemoDataSeeder.php          # ~150 élèves, évals, bulletins, finances
+│       ├── DemoScaleSeeder.php         # Scale → 300 élèves, 25 enseignants
+│       └── DemoPortailAccountsSeeder.php # 3 comptes démo portails
+├── resources/
+│   └── js/
+│       ├── Layouts/AppLayout.vue
+│       └── Pages/
+│           ├── Portail/Eleve/
+│           ├── Portail/Parent/
+│           ├── Portail/Enseignant/
+│           └── …
+├── routes/web.php              # 80+ routes (16 portail, docs, finance…)
+└── tests/Feature/Portail/      # Tests PHPUnit portails
+```
+
+---
+
+## Tests
+
+```bash
+# Tous les tests
+php artisan test
+
+# Suite uniquement Feature
+php artisan test --testsuite=Feature
+
+# Tests portails uniquement
+php artisan test tests/Feature/Portail/
+
+# Avec rapport de couverture (nécessite Xdebug ou PCOV)
+php artisan test --coverage
+```
+
+Les tests utilisent **SQLite in-memory** — aucune configuration de base de données nécessaire.
+
+---
+
+## Déploiement en production
+
+### Variables d'environnement clés
+
+```dotenv
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://votre-domaine.com
+
+DB_CONNECTION=mysql
+DB_HOST=votre-host-mysql
+DB_DATABASE=kelasi_production
+DB_USERNAME=kelasi_user
+DB_PASSWORD=mot_de_passe_fort
+
+FILESYSTEM_DISK=public
+SESSION_DRIVER=database
+QUEUE_CONNECTION=database
+CACHE_STORE=database
+```
+
+### Commandes de déploiement
+
+```bash
+composer install --no-dev --optimize-autoloader
+npm run build
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+php artisan migrate --force
+php artisan storage:link
+```
+
+### Permissions
+
+```bash
+chown -R www-data:www-data storage bootstrap/cache
+chmod -R 775 storage bootstrap/cache
+```
+
+---
+
+## Documentation complémentaire
+
+| Document | Description |
+|----------|-------------|
+| [MANUEL_UTILISATEUR.md](MANUEL_UTILISATEUR.md) | Guide complet par rôle (élève, parent, enseignant, admin) |
+| [DEMO_SEED.md](DEMO_SEED.md) | Détails des données de démonstration et scénarios de test |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Guide de contribution |
+| [SECURITY.md](SECURITY.md) | Politique de sécurité |
+
+---
+
+## Licence
+
+Ce projet est sous licence [MIT](LICENSE).
+
+---
+
+<div align="center">
+  Développé avec ❤️ pour l'éducation en Afrique centrale
+</div>

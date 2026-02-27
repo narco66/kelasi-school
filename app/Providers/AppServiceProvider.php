@@ -7,6 +7,9 @@ use App\Policies\CaissePolicy;
 use App\Policies\EvaluationPolicy;
 use App\Policies\FacturePolicy;
 use App\Policies\PaiementPolicy;
+use App\Policies\PortailElevePolicy;
+use App\Policies\PortailEnseignantPolicy;
+use App\Policies\PortailParentPolicy;
 use App\Policies\TenantPermissionPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -39,6 +42,14 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(\App\Domains\Finance\Models\Caisse::class, CaissePolicy::class);
         Gate::policy(\App\Domains\Academic\Models\Bulletin::class, BulletinPolicy::class);
         Gate::policy(\App\Domains\Academic\Models\Evaluation::class, EvaluationPolicy::class);
+
+        // Portail policies (Élève, Parent, Enseignant)
+        Gate::policy(\App\Domains\People\Models\Eleve::class . '@portail', PortailElevePolicy::class);
+        Gate::policy(\App\Domains\Academic\Models\Evaluation::class . '@portail', PortailEnseignantPolicy::class);
+        Gate::define('portail.eleve.view', [PortailElevePolicy::class, 'view']);
+        Gate::define('portail.parent.view', [PortailParentPolicy::class, 'view']);
+        Gate::define('portail.enseignant.saisirNotes', [PortailEnseignantPolicy::class, 'saisirNotes']);
+        Gate::define('portail.enseignant.voirClasse', [PortailEnseignantPolicy::class, 'voirClasse']);
 
         foreach ($this->policyModels() as $modelClass) {
             Gate::policy($modelClass, TenantPermissionPolicy::class);

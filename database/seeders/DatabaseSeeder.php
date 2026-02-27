@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             RolesPermissionsSeeder::class,
             EtablissementSeeder::class,
             DemoDataSeeder::class,
+            DemoScaleSeeder::class,
         ]);
     }
 }

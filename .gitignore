@@ -22,3 +22,19 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Fichiers de débogage temporaires
+/debug_*.php
+/test_*.php
+/scratch_*.php
+
+# Répertoire Claude Code (mémoire de session IA)
+/.claude/
+
+# Exports / rapports générés localement
+/storage/app/exports/
+/storage/app/reports/
+
+# Certificats et clés privées
+*.pem
+*.p12

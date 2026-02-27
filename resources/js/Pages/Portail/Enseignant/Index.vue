@@ -48,17 +48,18 @@
           </div>
           <div class="divide-y divide-gray-100 dark:divide-gray-800">
             <p v-if="affectations.length === 0" class="px-5 py-6 text-sm text-gray-400 text-center">Aucune affectation cette année</p>
-            <div
+            <Link
               v-for="a in affectations"
               :key="a.id"
-              class="flex items-center justify-between px-5 py-3"
+              :href="route('portail.enseignant.classe.eleves', a.classe_id)"
+              class="flex items-center justify-between px-5 py-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
             >
               <div>
                 <p class="text-sm font-medium text-gray-900 dark:text-white">{{ a.matiere?.libelle }}</p>
                 <p class="text-xs text-gray-500 dark:text-gray-400">{{ a.classe?.libelle }}</p>
               </div>
               <ChevronRightIcon class="w-4 h-4 text-gray-300 dark:text-gray-600" />
-            </div>
+            </Link>
           </div>
         </div>
 
@@ -76,7 +77,7 @@
             <Link
               v-for="e in evaluationsPending"
               :key="e.id"
-              :href="route('evaluations.show', e.id)"
+              :href="route('portail.enseignant.evaluation.notes', e.id)"
               class="flex items-center justify-between px-5 py-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
             >
               <div class="min-w-0">

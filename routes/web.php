@@ -21,6 +21,7 @@ use App\Http\Controllers\Finance\FraisController;
 use App\Http\Controllers\Finance\TarificationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\People\AbsenceController;
+use App\Http\Controllers\People\IncidentDisciplinaireController;
 use App\Http\Controllers\People\EleveController;
 use App\Http\Controllers\People\EnseignantController;
 use App\Http\Controllers\People\InscriptionController;
@@ -28,6 +29,12 @@ use App\Http\Controllers\People\ParentEleveController;
 use App\Http\Controllers\Portail\PortailEleveController;
 use App\Http\Controllers\Portail\PortailEnseignantController;
 use App\Http\Controllers\Portail\PortailParentController;
+use App\Http\Controllers\Documents\AttestationEmploiController;
+use App\Http\Controllers\Documents\AttestationInscriptionController;
+use App\Http\Controllers\Documents\BilletController;
+use App\Http\Controllers\Documents\DocumentDashboardController;
+use App\Http\Controllers\Documents\DocumentVerificationController;
+use App\Domains\Documents\Models\Document;
 use App\Http\Controllers\RapportController;
 use App\Http\Controllers\Timetable\CreneauController;
 use App\Http\Controllers\Timetable\EdtController;
@@ -35,6 +42,7 @@ use Illuminate\Support\Facades\Route;
 
 // ─── Public verification (no auth required) ──────────────────────────────────
 Route::get('/verification/{code}', [BulletinController::class, 'verify'])->name('verification.public');
+Route::get('/verify/doc/{uid}', DocumentVerificationController::class)->name('documents.verify.public');
 
 // ─── Auth ────────────────────────────────────────────────────────────────────
 Route::middleware('guest')->group(function () {
@@ -104,6 +112,13 @@ Route::middleware('auth')->group(function () {
     Route::delete('/absences/{absence}', [AbsenceController::class, 'destroy'])->name('absences.destroy');
     Route::get('/absences/eleves-par-classe', [AbsenceController::class, 'elevesParClasse'])->name('absences.eleves-par-classe');
 
+    // ─── Incidents disciplinaires ────────────────────────────────────────────
+    Route::get('/incidents/eleves-par-classe', [IncidentDisciplinaireController::class, 'elevesParClasse'])->name('incidents.eleves-par-classe');
+    Route::get('/incidents', [IncidentDisciplinaireController::class, 'index'])->name('incidents.index');
+    Route::post('/incidents', [IncidentDisciplinaireController::class, 'store'])->name('incidents.store');
+    Route::patch('/incidents/{incident}', [IncidentDisciplinaireController::class, 'update'])->name('incidents.update');
+    Route::delete('/incidents/{incident}', [IncidentDisciplinaireController::class, 'destroy'])->name('incidents.destroy');
+
     // ─── Enseignants ─────────────────────────────────────────────────────────
     Route::get('/enseignants', [EnseignantController::class, 'index'])->name('enseignants.index');
     Route::post('/enseignants', [EnseignantController::class, 'store'])->name('enseignants.store');
@@ -132,10 +147,33 @@ Route::middleware('auth')->group(function () {
     Route::post('/caisse/{caisse}/fermer', [CaisseController::class, 'fermer'])->name('caisse.fermer');
     Route::get('/caisse/{caisse}/rapport', [CaisseController::class, 'rapport'])->name('caisse.rapport');
 
-    // ─── Portails ────────────────────────────────────────────────────────────
-    Route::get('/portail/parent',     [PortailParentController::class,    'index'])->name('portail.parent')    ->middleware('role:parent');
-    Route::get('/portail/eleve',      [PortailEleveController::class,     'index'])->name('portail.eleve')     ->middleware('role:eleve');
-    Route::get('/portail/enseignant', [PortailEnseignantController::class, 'index'])->name('portail.enseignant')->middleware('role:enseignant');
+    // ─── Portail Élève ────────────────────────────────────────────────────────
+    Route::middleware('role:eleve')->prefix('portail/eleve')->name('portail.eleve.')->group(function () {
+        Route::get('/',          [PortailEleveController::class, 'index'])    ->name('index');
+        Route::get('/notes',     [PortailEleveController::class, 'notes'])    ->name('notes');
+        Route::get('/edt',       [PortailEleveController::class, 'edt'])      ->name('edt');
+        Route::get('/absences',  [PortailEleveController::class, 'absences']) ->name('absences');
+        Route::get('/documents', [PortailEleveController::class, 'documents'])->name('documents');
+    });
+
+    // ─── Portail Parent ───────────────────────────────────────────────────────
+    Route::middleware('role:parent')->prefix('portail/parent')->name('portail.parent.')->group(function () {
+        Route::get('/',                         [PortailParentController::class, 'index'])    ->name('index');
+        Route::get('/enfant/{eleve}/notes',     [PortailParentController::class, 'notes'])    ->name('enfant.notes');
+        Route::get('/enfant/{eleve}/edt',       [PortailParentController::class, 'edt'])      ->name('enfant.edt');
+        Route::get('/enfant/{eleve}/absences',  [PortailParentController::class, 'absences']) ->name('enfant.absences');
+        Route::get('/enfant/{eleve}/documents', [PortailParentController::class, 'documents'])->name('enfant.documents');
+    });
+
+    // ─── Portail Enseignant ───────────────────────────────────────────────────
+    Route::middleware('role:enseignant')->prefix('portail/enseignant')->name('portail.enseignant.')->group(function () {
+        Route::get('/',                                   [PortailEnseignantController::class, 'index'])       ->name('index');
+        Route::get('/edt',                                [PortailEnseignantController::class, 'edt'])         ->name('edt');
+        Route::get('/classe/{classe}/eleves',             [PortailEnseignantController::class, 'eleves'])      ->name('classe.eleves');
+        Route::get('/evaluation/{evaluation}/notes',      [PortailEnseignantController::class, 'saisieNotes']) ->name('evaluation.notes');
+        Route::post('/evaluation/{evaluation}/notes',     [PortailEnseignantController::class, 'saveNotes'])   ->name('evaluation.notes.save');
+        Route::post('/appreciation',                      [PortailEnseignantController::class, 'saveAppreciation'])->name('appreciation.save');
+    });
 
     // ─── Notifications in-app ────────────────────────────────────────────────
     Route::get ('/notifications',                         [NotificationController::class, 'index'])      ->name('notifications.index');
@@ -227,6 +265,41 @@ Route::middleware('auth')->group(function () {
         Route::post('/creneaux', [CreneauController::class, 'store'])->name('creneaux.store');
         Route::patch('/creneaux/{creneau}', [CreneauController::class, 'update'])->name('creneaux.update');
         Route::delete('/creneaux/{creneau}', [CreneauController::class, 'destroy'])->name('creneaux.destroy');
+    });
+
+    // ─── Documents administratifs ─────────────────────────────────────────────
+    Route::prefix('documents')->name('documents.')->group(function () {
+
+        // Tableau de bord
+        Route::get('/', DocumentDashboardController::class)->name('dashboard');
+
+        // Billets de mouvement
+        Route::prefix('billets')->name('billets.')->group(function () {
+            Route::get('/eleves-par-classe', [BilletController::class, 'elevesParClasse'])->name('eleves-par-classe');
+            Route::get('/', [BilletController::class, 'index'])->name('index');
+            Route::post('/', [BilletController::class, 'store'])->name('store');
+            Route::post('/{document}/valider', [BilletController::class, 'validate'])->name('validate');
+            Route::post('/{document}/annuler', [BilletController::class, 'cancel'])->name('cancel');
+            Route::get('/{document}/pdf', [BilletController::class, 'pdf'])->name('pdf');
+        });
+
+        // Attestations d'inscription
+        Route::prefix('attestations-inscription')->name('attestations-inscription.')->group(function () {
+            Route::get('/', [AttestationInscriptionController::class, 'index'])->name('index');
+            Route::post('/', [AttestationInscriptionController::class, 'store'])->name('store');
+            Route::post('/{document}/valider', [AttestationInscriptionController::class, 'validate'])->name('validate');
+            Route::post('/{document}/annuler', [AttestationInscriptionController::class, 'cancel'])->name('cancel');
+            Route::get('/{document}/pdf', [AttestationInscriptionController::class, 'pdf'])->name('pdf');
+        });
+
+        // Attestations d'emploi
+        Route::prefix('attestations-emploi')->name('attestations-emploi.')->group(function () {
+            Route::get('/', [AttestationEmploiController::class, 'index'])->name('index');
+            Route::post('/', [AttestationEmploiController::class, 'store'])->name('store');
+            Route::post('/{document}/valider', [AttestationEmploiController::class, 'validate'])->name('validate');
+            Route::post('/{document}/annuler', [AttestationEmploiController::class, 'cancel'])->name('cancel');
+            Route::get('/{document}/pdf', [AttestationEmploiController::class, 'pdf'])->name('pdf');
+        });
     });
 
     // ─── Rapports & BI ───────────────────────────────────────────────────────
